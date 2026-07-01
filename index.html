@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deutsch Vokabeltrainer</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 24px;
+      background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+      color: white;
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 50%, rgba(255,255,255,.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 4px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      position: relative;
+    }
+
+    header .byline {
+      font-size: 1.1rem;
+      font-weight: 500;
+      opacity: .85;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 6px;
+      position: relative;
+    }
+
+    header .byline strong {
+      font-weight: 700;
+      opacity: 1;
+      background: rgba(255,255,255,.15);
+      padding: 2px 12px;
+      border-radius: 20px;
+    }
+
+    header p { opacity: 0.85; font-size: 0.95rem; position: relative; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1 1 260px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      background: var(--card);
+      color: var(--text);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .search-box::placeholder { color: var(--text-muted); }
+    .search-box:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 8px 18px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all .2s;
+    }
+
+    .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .count-badge {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #1a2332;
+      text-align: left;
+      padding: 14px 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    th:hover { color: var(--text); }
+    th .sort-icon { margin-left: 4px; font-size: 0.7rem; }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(99,102,241,.04); }
+
+    .grammar-cell { font-size: 0.85rem; }
+    .grammar-cell small { display: block; color: var(--text-muted); }
+    .grammar-cell .tense-label { font-weight: 500; color: var(--text); }
+
+    .type-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .type-verb { background: rgba(99,102,241,.15); color: #a5b4fc; }
+    .type-noun { background: rgba(34,197,94,.15); color: #86efac; }
+    .type-adjective { background: rgba(250,204,21,.15); color: #fde68a; }
+    .type-phrase { background: rgba(168,85,247,.15); color: #d8b4fe; }
+    .type-other { background: rgba(148,163,184,.15); color: #cbd5e1; }
+
+    .arabic { direction: rtl; font-size: 1.05rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-muted);
+    }
+
+    .add-section {
+      margin-top: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .add-section h3 {
+      margin-bottom: 16px;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .add-form .full-width { grid-column: 1 / -1; }
+
+    .add-form label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .add-form input,
+    .add-form select,
+    .add-form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #0f172a;
+      color: var(--text);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .add-form input::placeholder,
+    .add-form textarea::placeholder { color: #475569; }
+
+    .add-form select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .add-form textarea { resize: vertical; min-height: 50px; }
+    .add-form input:focus,
+    .add-form select:focus,
+    .add-form textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+
+    .add-form .grammar-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 11px 22px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all .2s;
+      font-weight: 600;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      margin-top: 12px;
+    }
+
+    .btn-success:hover { background: linear-gradient(135deg, #16a34a, #15803d); transform: translateY(-1px); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #f1f5f9;
+      padding: 14px 24px;
+      border-radius: var(--radius);
+      box-shadow: 0 8px 32px rgba(0,0,0,.4);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all .4s cubic-bezier(.22,1,.36,1);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .cat-filter {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+      transition: border-color .2s;
+    }
+
+    .cat-filter:focus { outline: none; border-color: var(--primary); }
+
+    @media (max-width: 900px) {
+      .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { min-width: 700px; font-size: 0.82rem; }
+      th, td { padding: 10px 10px; }
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 24px 16px; }
+      header h1 { font-size: 1.3rem; }
+      header .byline { font-size: 0.85rem; }
+      header p { font-size: 0.85rem; }
+      .controls { flex-direction: column; gap: 8px; }
+      .search-box { flex: 1 1 auto; width: 100%; }
+      .filter-group { width: 100%; }
+      .filter-btn { flex: 1; text-align: center; font-size: 0.78rem; padding: 8px 10px; }
+      .count-badge { margin-left: 0; font-size: 0.78rem; }
+      .add-section { padding: 16px; }
+      .add-form { grid-template-columns: 1fr; }
+      .add-form .grammar-group { grid-template-columns: 1fr; }
+      table { min-width: 600px; font-size: 0.78rem; }
+      th, td { padding: 8px 8px; }
+      th { font-size: 0.7rem; }
+      .cat-filter { width: 100%; }
+      .btn { width: 100%; text-align: center; }
+      .toast { left: 16px; right: 16px; bottom: 16px; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 8px; }
+      header { padding: 20px 12px; margin-bottom: 16px; }
+      header h1 { font-size: 1.1rem; }
+      header .byline { font-size: 0.75rem; }
+      header p { font-size: 0.78rem; }
+      table { min-width: 500px; font-size: 0.72rem; }
+      th, td { padding: 6px 6px; }
+      th { font-size: 0.65rem; }
+      .controls { gap: 6px; }
+      .search-box { padding: 10px 12px; font-size: 0.85rem; }
+      .filter-btn { padding: 6px 6px; font-size: 0.7rem; }
+      .add-form input,
+      .add-form select,
+      .add-form textarea { font-size: 16px; }
+      .add-section h3 { font-size: 1rem; }
+      .type-badge { font-size: 0.65rem; padding: 2px 8px; }
+      .arabic { font-size: 0.9rem; }
+      .grammar-cell { font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+    <header>
+      <h1>Deutsch Vokabeltrainer</h1>
+      <div class="byline">by <strong>ASK FORMATION</strong></div>
+      <p>Mein persönlicher Wortschatz – dynamisch, filterbar, erweiterbar</p>
+    </header>
+
+  <div class="controls">
+    <input type="text" class="search-box" id="searchInput" placeholder="Suchen nach Wort, Erklärung, Beispiel..." oninput="renderTable()">
+    <select class="cat-filter" id="catFilter" onchange="renderTable()">
+      <option value="">Alle Kategorien</option>
+    </select>
+    <div class="filter-group" id="typeFilterGroup">
+      <button class="filter-btn active" data-type="" onclick="setTypeFilter('')">Alle</button>
+      <button class="filter-btn" data-type="verb" onclick="setTypeFilter('verb')">Verben</button>
+      <button class="filter-btn" data-type="noun" onclick="setTypeFilter('noun')">Nomen</button>
+      <button class="filter-btn" data-type="adjective" onclick="setTypeFilter('adjective')">Adjektive</button>
+      <button class="filter-btn" data-type="phrase" onclick="setTypeFilter('phrase')">Phrasen</button>
+    </div>
+    <span class="count-badge" id="countBadge">0 Einträge</span>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('wort')">Wort / Verb <span class="sort-icon" id="sortIcon-wort">↕</span></th>
+          <th onclick="sortBy('typ')">Typ <span class="sort-icon" id="sortIcon-typ">↕</span></th>
+          <th onclick="sortBy('grammatik')">Grammatik <span class="sort-icon" id="sortIcon-grammatik">↕</span></th>
+          <th onclick="sortBy('erklaerung')">Erklärung <span class="sort-icon" id="sortIcon-erklaerung">↕</span></th>
+          <th onclick="sortBy('b2Satz')">B2-Beispielsatz <span class="sort-icon" id="sortIcon-b2Satz">↕</span></th>
+          <th onclick="sortBy('arabisch')">Übersetzung (العربية) <span class="sort-icon" id="sortIcon-arabisch">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="6" class="empty-state">Lade Vokabeln...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="add-section">
+    <h3>➕ Neues Wort hinzufügen</h3>
+    <div class="add-form">
+      <div>
+        <label>Wort / Verb *</label>
+        <input type="text" id="addWort" placeholder="z.B. die Freude">
+      </div>
+      <div>
+        <label>Typ *</label>
+        <select id="addTyp">
+          <option value="verb">Verb</option>
+          <option value="noun" selected>Nomen</option>
+          <option value="adjective">Adjektiv</option>
+          <option value="phrase">Phrase</option>
+          <option value="other">Sonstiges</option>
+        </select>
+      </div>
+      <div>
+        <label>Kategorie</label>
+        <select id="addKategorie">
+          <option value="Verben">Verben</option>
+          <option value="Gefühle, Probleme & Soziale Themen">Gefühle, Probleme & Soziale Themen</option>
+          <option value="Umfeld & Institutionen">Umfeld & Institutionen</option>
+          <option value="Sprichwörter & Redewendungen">Sprichwörter & Redewendungen</option>
+          <option value="Sonstiges">Sonstiges</option>
+        </select>
+      </div>
+      <div></div>
+      <div class="full-width" id="grammarFields">
+        <label>Grammatik (nur für Verben)</label>
+        <div class="grammar-group">
+          <div><small>Präsens</small><input type="text" id="addPraesens" placeholder="ich __, er __"></div>
+          <div><small>Perfekt</small><input type="text" id="addPerfekt" placeholder="hat __"></div>
+          <div><small>Präteritum</small><input type="text" id="addPraeteritum" placeholder="__"></div>
+        </div>
+      </div>
+      <div class="full-width">
+        <label>Erklärung auf Deutsch</label>
+        <textarea id="addErklaerung" rows="2" placeholder="Einfache Erklärung des Wortes..."></textarea>
+      </div>
+      <div class="full-width">
+        <label>B2-Beispielsatz</label>
+        <textarea id="addB2Satz" rows="2" placeholder="Ein Satz auf B2-Niveau..."></textarea>
+      </div>
+      <div class="full-width">
+        <label>Übersetzung auf Arabisch</label>
+        <input type="text" id="addArabisch" placeholder="الترجمة إلى العربية">
+      </div>
+      <div class="full-width">
+        <button class="btn btn-success" onclick="addWord()">Wort speichern</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vokabeln.js"></script>
+<script>
+  let words = [];
+  let currentTypeFilter = '';
+  let currentSort = { key: '', dir: 'asc' };
+
+  function loadWords() {
+    const saved = localStorage.getItem('deutschweb_vokabeln');
+    if (saved) {
+      try {
+        words = JSON.parse(saved);
+        return;
+      } catch (e) {}
+    }
+    words = [...vokabeln];
+    saveWords();
+  }
+
+  function saveWords() {
+    localStorage.setItem('deutschweb_vokabeln', JSON.stringify(words));
+  }
+
+  function getNextId() {
+    return words.length ? Math.max(...words.map(w => w.id)) + 1 : 1;
+  }
+
+  function setTypeFilter(type) {
+    currentTypeFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.type === type);
+    });
+    renderTable();
+  }
+
+  function getKategorien() {
+    const cats = [...new Set(words.map(w => w.kategorie).filter(Boolean))];
+    cats.sort();
+    return cats;
+  }
+
+  function populateCategoryFilter() {
+    const sel = document.getElementById('catFilter');
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Alle Kategorien</option>';
+    getKategorien().forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      if (cat === current) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function sortBy(key) {
+    if (currentSort.key === key) {
+      currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      currentSort.key = key;
+      currentSort.dir = 'asc';
+    }
+    document.querySelectorAll('.sort-icon').forEach(icon => icon.textContent = '↕');
+    const icon = document.getElementById('sortIcon-' + key);
+    if (icon) icon.textContent = currentSort.dir === 'asc' ? '↑' : '↓';
+    renderTable();
+  }
+
+  function renderTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase().trim();
+    const catFilter = document.getElementById('catFilter').value;
+    const tbody = document.getElementById('tableBody');
+    const badge = document.getElementById('countBadge');
+
+    let filtered = words.filter(w => {
+      if (currentTypeFilter && w.typ !== currentTypeFilter) return false;
+      if (catFilter && w.kategorie !== catFilter) return false;
+      if (search) {
+        const haystack = [w.wort, w.erklaerung, w.b2Satz, w.arabisch, w.kategorie].filter(Boolean).join(' ').toLowerCase();
+        return haystack.includes(search);
+      }
+      return true;
+    });
+
+    if (currentSort.key) {
+      filtered.sort((a, b) => {
+        let va = a[currentSort.key] || '';
+        let vb = b[currentSort.key] || '';
+        if (typeof va === 'string') va = va.toLowerCase();
+        if (typeof vb === 'string') vb = vb.toLowerCase();
+        if (va < vb) return currentSort.dir === 'asc' ? -1 : 1;
+        if (va > vb) return currentSort.dir === 'asc' ? 1 : -1;
+        return 0;
+      });
+    }
+
+    badge.textContent = `${filtered.length} von ${words.length} Einträgen`;
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Keine Vokabeln gefunden. Neue hinzufügen oder Suche anpassen.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(w => {
+      const typeClass = 'type-' + (w.typ || 'other');
+      const typeLabel = { verb: 'Verb', noun: 'Nomen', adjective: 'Adj.', phrase: 'Phrase', other: 'Sonstiges' }[w.typ] || 'Sonstiges';
+
+      let grammarHtml = '<span class="text-muted">–</span>';
+      if (w.typ === 'verb' && w.grammatik) {
+        grammarHtml = `<div class="grammar-cell">
+          <small><span class="tense-label">Präsens:</span> ${escHtml(w.grammatik.praesens || '–')}</small>
+          <small><span class="tense-label">Perfekt:</span> ${escHtml(w.grammatik.perfekt || '–')}</small>
+          <small><span class="tense-label">Präteritum:</span> ${escHtml(w.grammatik.praeteritum || '–')}</small>
+        </div>`;
+      }
+
+      return `<tr>
+        <td><strong>${escHtml(w.wort)}</strong></td>
+        <td><span class="type-badge ${typeClass}">${typeLabel}</span></td>
+        <td>${grammarHtml}</td>
+        <td>${escHtml(w.erklaerung || '–')}</td>
+        <td>${escHtml(w.b2Satz || '–')}</td>
+        <td class="arabic">${escHtml(w.arabisch || '–')}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function escHtml(s) {
+    if (!s) return '';
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function addWord() {
+    const wort = document.getElementById('addWort').value.trim();
+    if (!wort) { showToast('Bitte gib ein Wort ein!'); return; }
+
+    const typ = document.getElementById('addTyp').value;
+    const kat = document.getElementById('addKategorie').value;
+    const praesens = document.getElementById('addPraesens').value.trim();
+    const perfekt = document.getElementById('addPerfekt').value.trim();
+    const praeteritum = document.getElementById('addPraeteritum').value.trim();
+    const erklaerung = document.getElementById('addErklaerung').value.trim();
+    const b2Satz = document.getElementById('addB2Satz').value.trim();
+    const arabisch = document.getElementById('addArabisch').value.trim();
+
+    const entry = {
+      id: getNextId(),
+      wort,
+      typ,
+      kategorie: kat,
+      grammatik: typ === 'verb' ? { praesens, perfekt, praeteritum } : null,
+      erklaerung,
+      b2Satz,
+      arabisch
+    };
+
+    words.push(entry);
+    saveWords();
+    populateCategoryFilter();
+    renderTable();
+
+    document.getElementById('addWort').value = '';
+    document.getElementById('addPraesens').value = '';
+    document.getElementById('addPerfekt').value = '';
+    document.getElementById('addPraeteritum').value = '';
+    document.getElementById('addErklaerung').value = '';
+    document.getElementById('addB2Satz').value = '';
+    document.getElementById('addArabisch').value = '';
+
+    showToast(`"${wort}" wurde gespeichert!`);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  document.getElementById('addTyp').addEventListener('change', function() {
+    document.getElementById('grammarFields').style.display = this.value === 'verb' ? 'block' : 'none';
+  });
+
+  document.getElementById('grammarFields').style.display = 'none';
+
+  loadWords();
+  populateCategoryFilter();
+  renderTable();
+
+  const catSelect = document.getElementById('addKategorie');
+  getKategorien().forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    catSelect.appendChild(opt);
+  });
+  catSelect.value = 'Sonstiges';
+</script>
+</body>
+</html>
